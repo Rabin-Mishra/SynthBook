@@ -1,0 +1,13 @@
+---
+- name: 📖 SynthBook Production Server Provisioning & Deployment
+  hosts: webservers
+  become: yes
+  vars:
+    app_dir: "/opt/synthbook"
+    repo_url: "https://github.com/Rabin-Mishra/SynthBook.git"
+
+  roles:
+    - common
+    - docker
+    - app
+    - nginx_certbot

@@ -44,9 +44,9 @@ Personalized Read
                             <div class='rateYo' id='rate-{{ book.book_id }}'></div>
                         </div>
                         {% else %}
-                        <div class='rating-block w-100 btn' onclick="location.href='{% url 'account_signup' %}'">
+                        <a href="{% url 'account_signup' %}" class='rating-block w-100 btn text-decoration-none'>
                             <div id='button-text'>Rate <i class="fa fa-heart" style="color:red"></i> This Book</div>
-                        </div>
+                        </a>
                         {% endif %}
                     </div>
                 </div>
@@ -79,9 +79,9 @@ Personalized Read
                             <div class='rateYo' id='rate-{{ book.book_id }}'></div>
                         </div>
                         {% else %}
-                        <div class='rating-block w-100 btn' onclick="location.href='{% url 'account_signup' %}'">
+                        <a href="{% url 'account_signup' %}" class='rating-block w-100 btn text-decoration-none'>
                             <div id='button-text'>Rate <i class="fa fa-heart" style="color:red"></i> This Book</div>
-                        </div>
+                        </a>
                         {% endif %}
                     </div>
                 </div>

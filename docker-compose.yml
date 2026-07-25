@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: synthbook_web
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - PROD_ENV=True
+      - PGHOST=db
+      - PGPORT=5432
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - staticfiles_volume:/app/staticfiles
+      - media_volume:/app/media
+    networks:
+      - synthbook_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  db:
+    image: postgres:16-alpine
+    container_name: synthbook_db
+    restart: always
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-synthbook_db}
+      POSTGRES_USER: ${PGUSER:-synthbook_user}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-synthbook_secure_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - synthbook_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-synthbook_user} -d ${PGDATABASE:-synthbook_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: synthbook_redis
+    restart: always
+    networks:
+      - synthbook_network
+    volumes:
+      - redis_data:/data
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: synthbook_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - staticfiles_volume:/var/www/staticfiles
+      - media_volume:/var/www/media
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    depends_on:
+      - web
+    networks:
+      - synthbook_network
+
+volumes:
+  postgres_data:
+  redis_data:
+  staticfiles_volume:
+  media_volume:
+
+networks:
+  synthbook_network:
+    driver: bridge

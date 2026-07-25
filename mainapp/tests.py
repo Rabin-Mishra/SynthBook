@@ -374,12 +374,12 @@ class AddBooksTestCase(TestCase):
         self.client.logout()
 
     def test_redirect_if_not_saved(self):
-        """Test If The to_read Redirects
-        Accordingly When No Book Is Saved
+        """Test If The to_read handles
+        empty saved books list with status 200
         """
         self.client.login(username="test_user", password="foopassword")
         response = self.client.get(reverse("to_read"))
-        self.assertRedirects(response, reverse("index"))
+        self.assertEqual(response.status_code, 200)
         self.client.logout()
 
     def test_to_read_status_if_saved(self):

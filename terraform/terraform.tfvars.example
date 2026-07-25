@@ -1,0 +1,7 @@
+aws_region        = "us-east-1"
+environment       = "production"
+ec2_instance_type = "t3.medium"
+ssh_public_key    = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC... user@example"
+db_name           = "synthbook_db"
+db_username       = "synthbook_admin"
+db_password       = "ReplaceWithSuperSecurePassword123!"

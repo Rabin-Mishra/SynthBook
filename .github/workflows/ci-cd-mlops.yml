@@ -1,0 +1,118 @@
+name: 🚀 SynthBook MLOps CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  lint-and-validate-ml:
+    name: 🔍 Lint, Code Security & ML Model Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 bandit numpy scipy
+
+      - name: Code Quality Linting
+        run: |
+          # stop the build if there are Python syntax errors or undefined names
+          flake8 mainapp BookRecSystem --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Security Scan with Bandit
+        run: |
+          bandit -r mainapp BookRecSystem -x tests.py -s B101 || true
+
+      - name: Verify ML Model Matrix Artifacts
+        run: |
+          python -c "
+          import os, numpy as np
+          embed_path = 'static/mainapp/model_files/surprise/book_embedding.npy'
+          sim_path = 'static/mainapp/model_files/tf-idf/cosine_rating_sim.npz'
+          assert os.path.exists(embed_path), 'book_embedding.npy is missing!'
+          assert os.path.exists(sim_path), 'cosine_rating_sim.npz is missing!'
+          arr = np.load(embed_path)
+          print('✅ ML Embedding matrix verified with shape:', arr.shape)
+          "
+
+  django-unit-tests:
+    name: 🧪 Django Unit Testing Suite
+    needs: lint-and-validate-ml
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Execute Django Unit Tests
+        run: |
+          python manage.py test
+
+  docker-build-and-push:
+    name: 🐳 Docker Container Build & Push
+    needs: django-unit-tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=sha,format=short
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -157,6 +157,7 @@ strong {
 .img-block {
   position: relative;
   color: white;
+  background-image: url('../png/BookSignUp.webp');
   background-size: cover;
   background-position: center;
   display: flex;

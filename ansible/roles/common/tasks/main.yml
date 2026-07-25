@@ -1,0 +1,38 @@
+---
+- name: Update apt cache and upgrade system packages
+  apt:
+    update_cache: yes
+    upgrade: dist
+
+- name: Install baseline system tools
+  apt:
+    name:
+      - git
+      - curl
+      - wget
+      - ufw
+      - fail2ban
+      - htop
+      - ca-certificates
+      - gnupg
+      - lsb-release
+    state: present
+
+- name: Configure UFW firewall defaults
+  ufw:
+    policy: deny
+    direction: incoming
+
+- name: Allow SSH, HTTP, HTTPS in UFW
+  ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop:
+    - "22"
+    - "80"
+    - "443"
+
+- name: Enable UFW Firewall
+  ufw:
+    state: enabled

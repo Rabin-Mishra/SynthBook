@@ -1,0 +1,32 @@
+---
+- name: Add Docker GPG key
+  apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+
+- name: Add Docker APT repository
+  apt_repository:
+    repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+    state: present
+
+- name: Install Docker Engine and Compose Plugin
+  apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present
+    update_cache: yes
+
+- name: Ensure Docker daemon service is running and enabled
+  service:
+    name: docker
+    state: started
+    enabled: yes
+
+- name: Add target SSH user to Docker group
+  user:
+    name: "{{ ansible_user }}"
+    groups: docker
+    append: yes

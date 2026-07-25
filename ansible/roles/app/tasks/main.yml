@@ -1,0 +1,30 @@
+---
+- name: Ensure target application directory exists
+  file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: docker
+    mode: '0755'
+
+- name: Pull latest SynthBook repository from Git
+  git:
+    repo: "{{ repo_url }}"
+    dest: "{{ app_dir }}"
+    version: main
+    force: yes
+
+- name: Inject production .env file
+  template:
+    src: templates/env.j2
+    dest: "{{ app_dir }}/.env"
+    mode: '0600'
+  ignore_errors: yes
+
+- name: Launch SynthBook containers with Docker Compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dir }}"
+    files:
+      - docker-compose.yml
+    state: present
+    build: always
