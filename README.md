@@ -1,3 +1,4 @@
+
 # SynthBook 📖
 
 **An Intelligent Book Recommendation System**
@@ -55,7 +56,7 @@ After graduating, I continued developing SynthBook independently: redesigning th
 - **Collaborative Filtering** (SVD / FunkSVD)
 - **Embedding Matrix**
 - **Content-Based Filtering** (TF-IDF + Cosine Similarity)
-- **IMDB Weighted Rating Formula**
+- **IMDb Weighted Rating Formula**
 - **Genre-wise Weighted Rating**
 
 ### Libraries
@@ -76,19 +77,50 @@ After graduating, I continued developing SynthBook independently: redesigning th
 
 ## 🔧 What SynthBook Adds
 
-SynthBook builds on the open-source [Kitabe](https://github.com/Praful932/Kitabe) project by Praful Mohanan and Prajakta Mane (MIT License), which provides the recommendation engine. SynthBook adds:
+SynthBook builds on the open-source project Kitabe by Praful Mohanan and Prajakta Mane (MIT License), which provides the recommendation engine. SynthBook adds:
 
-- **Redesigned interface:** new branding, templates and styling across every page
-- **Authentication fix:** corrected a misspelled `AUTHENTICATION_BACKENDS` setting that prevented the django-allauth backend from loading, and updated to the current allauth middleware
+- **Redesigned interface:** New branding, templates, and styling across every page.
+
+- **Django backend enhancements:**
+  - Structured the server-side application around Django's Model-View-Template (MVT) architecture.
+  - Implemented URL routing through Django's URL dispatcher, mapping incoming HTTP requests to their corresponding application views.
+  - Organized backend business logic in `views.py` to handle user requests, retrieve book information, and coordinate recommendation operations.
+  - Utilized Django Models and the Object-Relational Mapper (ORM) for database queries and management of book and user-related records.
+  - Integrated database operations with application workflows to support book retrieval, user interactions, ratings, and saved books.
+  - Implemented dynamic response generation using Django templates to render backend data and deliver responses to the frontend.
+  - Integrated recommendation mechanisms with Django views to serve genre-wise, popularity-based, and personalized book recommendations.
+
+- **Authentication fix:** Corrected a misspelled `AUTHENTICATION_BACKENDS` setting that prevented the django-allauth backend from loading, and updated to the current allauth middleware.
+
 - **Secure production deployment:**
-  - CSRF trusted origins configured for HTTPS behind a reverse proxy
-  - Host header allow-listing restricted to the project's own domains
-  - All credentials (database, OAuth, email) supplied through environment variables
+  - CSRF trusted origins configured for HTTPS behind a reverse proxy.
+  - Host header allow-listing restricted to the project's own domains.
+  - All credentials (database, OAuth, email) supplied through environment variables.
+
 - **Production DevOps (2026):**
-  - Multi-stage Docker build running as a non-root user, with health checks
-  - Docker Compose stack with an Nginx reverse proxy
-  - Terraform for AWS and Ansible configuration management
-  - GitHub Actions pipeline with linting, unit tests and Bandit security scanning
+  - Multi-stage Docker build running as a non-root user, with health checks.
+  - Docker Compose stack with an Nginx reverse proxy.
+  - Terraform for AWS infrastructure provisioning (VPC, EC2, RDS, S3).
+  - Ansible for configuration management.
+  - GitHub Actions pipeline with linting, unit tests, and Bandit security scanning.
+
+### Django Backend Workflow
+
+SynthBook follows Django's request-response lifecycle to connect the frontend, application logic, recommendation engine, and database.
+
+The backend request-response workflow consists of:
+
+1. **User Request:** Users interact with the web application to explore books, search for titles, or request recommendations.
+2. **Django Application:** The incoming HTTP request is received by the Django application.
+3. **URL Resolver:** Django's URL resolver identifies the matching URL pattern and forwards the request to the appropriate view.
+4. **URL Configuration (`urls.py`):** Maps application endpoints to their corresponding view functions.
+5. **Views (`views.py`):** Processes application logic, retrieves relevant information, and invokes recommendation mechanisms when required.
+6. **Models (`models.py`):** Django ORM provides the interface for querying and modifying database records.
+7. **Database:** Stores application data, including book information, user-related records, ratings, and other relevant data.
+8. **Response Generation:** The view either returns an HTTP response directly or renders a Django template with the required context data.
+9. **Frontend Response:** The generated response is delivered to the web application and displayed to the user.
+
+This workflow separates request routing, application logic, data management, and presentation, making the backend easier to maintain and extend.
 
 ---
 
@@ -106,9 +138,9 @@ SynthBook builds on the open-source [Kitabe](https://github.com/Praful932/Kitabe
 **Supervisor:** Mr. Ranjan Raj Aryal
 
 **Submitted To:**
-Department of IT and Computer Engineering
-Cosmos College of Management & Technology
-Tutepani, Lalitpur, Nepal
+Department of IT and Computer Engineering  
+Cosmos College of Management & Technology  
+Tutepani, Lalitpur, Nepal  
 (2081/05/28)
 
 ---
@@ -149,4 +181,5 @@ docker compose -f docker-compose.dev.yml up --build
 ## 📄 License
 
 Released under the [MIT License](LICENSE).
+
 Original Kitabe code © 2020 Praful Mohanan and Prajakta Mane. SynthBook modifications © 2024–2026 Rabin Mishra.
