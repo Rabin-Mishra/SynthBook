@@ -1,8 +1,8 @@
 [tool.poetry]
-name = "kitabe"
+name = "synthbook"
 version = "0.1.0"
 description = "Book Recommendation System"
-authors = ["maneprajakta <prajakta916mane1@gmail.com>", "Praful932 <praful.mohanan@gmail.com>"]
+authors = ["Rabin Mishra <mishrarabin92@gmail.com>", "maneprajakta <prajakta916mane1@gmail.com>", "Praful932 <praful.mohanan@gmail.com>"]
 license = "MIT"
 
 [tool.poetry.dependencies]
